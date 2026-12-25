@@ -4,18 +4,20 @@ from gr import GR
 from PIL import Image
 rom=sys.argv[1];tag=rom.split('.')[0];lv=[int(x) for x in sys.argv[2].split(',')];step=int(sys.argv[3]) if len(sys.argv)>3 else 4
 g=GR(rom);os.makedirs('fly',exist_ok=True)
-g.wait(700);g.press('S',4,120);g.press('S',4,350);st='/tmp/fl_%s_%d.st'%(tag,lv[0]);g.save_state(st)
+g.wait(700);g.press('S',4,120);g.press('S',4,350);st='/tmp/fl2_%s_%d.st'%(tag,lv[0]);g.save_state(st)
 for l in lv:
     w=0 if l<10 else 1 if l<18 else 2 if l<26 else 3
     def enter():
         g.load_state(st);g.wait(3);g.poke(0xc58d,w);g.poke(0xc58a,l-[0,10,18,26][w]);g.wait(2);g.press('A',4,330);g.save_state(st+'l')
     enter();id0=g.peek(0xc29a);tbl=g.wpeek(3,0xd600,256)
     bad=chk=lost=tot=dead=0;badpos=[];shots=0;pal0=g.pals()
+    EX={0:4100,1:6800,3:4100,5:5300,6:7960,7:4900,8:5590,10:5900,11:5480,13:6410,16:5750,18:5530,20:4480,21:5630,23:6100,24:6070,26:4990,27:6080,28:4940,29:5750,30:6460,31:4570,2:4670,4:4570,14:4440,12:1640,15:1940,19:1340,22:1470,32:1340}[l]
     c=lambda:(lambda v:v[0]+256*v[1])(g.peek(0xc376,2));seen=set();maxsp=0
-    for band in range(4):
-        x=24;yb=60+band*115;f=0
-        while x<4090:
-            x+=step;f+=1;y=max(8,min(1015,yb+70*math.sin(f/21)))
+    HH=int(os.environ.get('HH','520'))
+    for band in range(int(os.environ.get('B0','0')),int(os.environ.get('B1','4'))):
+        x=int(os.environ.get('SX','24'));yb=60+band*115;f=0
+        while x<EX and yb<HH:
+            x+=step;f+=1;y=max(8,min(HH-20,yb+70*math.sin(f/21)))
             yv=int(y)
             g.poke(0xc604,x&255);g.poke(0xc605,x>>8);g.poke(0xc607,yv&255);g.poke(0xc608,yv>>8)
             if f%6==0:g.poke(0xc66d,5);g.poke(0xc77b,0)
