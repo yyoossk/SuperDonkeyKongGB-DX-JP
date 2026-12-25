@@ -8,13 +8,13 @@ g.wait(700);g.press('S',4,120);g.press('S',4,350);st='/tmp/sw_%s_%d.st'%(tag,lv[
 for l in lv:
     w=0 if l<10 else 1 if l<18 else 2 if l<26 else 3
     g.load_state(st);g.wait(3);g.poke(0xc58d,w);g.poke(0xc58a,l-[0,10,18,26][w]);g.wait(2);g.press('A',4,330)
-    id0=g.peek(0xc29a);tbl=g.wpeek(3,0xd600,256);X=4090;H=W(0xc1a0)+96;x,y=W(0xc604),W(0xc607)
-    ck=st+'c';g.save_state(ck);ckp=(x,y);bad=chk=0;lost=tot=dead=0;goal={};seen=set();pos=[];f=0;lcx=0;mxx=0;c=lambda:W(0xc376);a=None
+    id0=g.peek(0xc29a);tbl=g.wpeek(3,0xd600,256);X=16000;pal0=g.pals()[3:131];H=W(0xc1a2)+96;x,y=W(0xc604),W(0xc607)
+    ck=st+'c';g.save_state(ck);ckp=(x,y);bad=chk=0;lost=tot=dead=0;goal={};seen=set();pos=[];f=0;lcx=0;wide=1;why=[];mxx=0;c=lambda:W(0xc376);a=None
     bands=list(range(40,H,100))+[H-4]
     # いまいる高さから始めて、下→上の順に全部
-    bands.sort(key=lambda b:-b);dr=1
+    bands.sort(key=lambda b:abs(b-y) if '-n' in sys.argv else b);dr=1
     for yb in bands:
-        tx=X if dr>0 else 24;skip=0;edge=0
+        tx=(X if mxx==0 or wide else mxx+130) if dr>0 else 24;skip=0;edge=0
         while (x<tx if dr>0 else x>tx):
             f+=1
             if abs(y-yb)>4:y+=3 if yb>y else -3
@@ -23,8 +23,8 @@ for l in lv:
             g.cmd('kput %d %d'%(x,max(8,y)))
             if f%8==0:
                 b=c();s=g.peek(0xc600)[0];d=(b-a)&0xffff if a is not None else 8;a=b
-                if g.peek(0xc29a)!=id0 or s==0x1e or d<3:
-                    dead+=1;g.load_state(ck);g.wait(1);skip+=1;x,y=ckp;x+=dr*(24+16*skip);x=max(24,min(X,x));a=None
+                if g.peek(0xc29a)!=id0 or s==0x1e or d<3 or g.pals()[3:131]!=pal0:
+                    dead+=1;why.append((x,y,hex(s),d,g.peek(0xc29a)[0]));g.load_state(ck);g.wait(1);skip+=1;x,y=ckp;x+=dr*(24+16*skip);x=max(24,min(X,x));a=None
                     if skip>40:break
                     continue
                 if d<=8:tot+=8;lost+=8-d
@@ -43,10 +43,10 @@ for l in lv:
                 if not goal:
                     for k in range(8):
                         o=g.peek(0xc0b0+k*256,10)
-                        if o[0] in(0x2b,0x2c):goal[0]=(o[5]+o[6]*256,o[8]+o[9]*256,hex(o[0]));g.save_state(st+'g');break
+                        if o[0] ==0x2b:goal[0]=(o[5]+o[6]*256,o[8]+o[9]*256,hex(o[0]));g.save_state(st+'g');break
                 if f%40==0:
                     if abs(cx+80-x)<140:g.save_state(ck);ckp=(x,y);skip=max(0,skip-1)
-        dr=-dr
+        dr=-dr;wide=0 if edge>10 else wide
     res='ゴールなし'
     if goal:
         gx,gy,_=goal[0];res='ゴール%s×'%(goal[0],)
@@ -62,4 +62,4 @@ for l in lv:
                 g.wait(60)
                 if g.peek(0xc58a)[0]!=l-[0,10,18,26][w] or (g.peek(0xc29a)!=id0):break
             g.wait(200);g.shot('/tmp/sg_%s_%02d_1.png'%(tag,l));res='ゴール%s クリア→%s'%(goal[0],g.peek(0xc58a)[0])
-    print('%s %2d 広さ%dx%d 検査 %d画面 色ちがい %d/%d 処理落ち %d/%d まわった区画 %d/%d %s'%(tag,l,mxx+160,H+32,f,bad,chk,lost,tot,len(seen),(mxx//64+1)*((H-96)//64+1),res),pos[:3],flush=True)
+    print('%s %2d 広さ%dx%d 検査 %d画面 色ちがい %d/%d 処理落ち %d/%d まわった区画 %d/%d %s'%(tag,l,mxx+160,H+32,f,bad,chk,lost,tot,len(seen),(mxx//64+1)*((H-96)//64+1),res),pos[:3],'中断',why[:2],len(why),flush=True)

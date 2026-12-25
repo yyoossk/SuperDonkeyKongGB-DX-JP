@@ -43,7 +43,7 @@ int main(int argc,char**argv){
     else if(!strcmp(cmd,"poke")){ unsigned ad=strtoul(a,0,16); GB_write_memory(gb,ad,(uint8_t)n); }
     else if(!strcmp(cmd,"kput")){ /* kput x y : 主人公を置き、ゴール以外の敵を消して1フレーム進める */
       int x=strtoul(a,0,10),y=n; GB_write_memory(gb,0xc604,x&255);GB_write_memory(gb,0xc605,x>>8);GB_write_memory(gb,0xc607,y&255);GB_write_memory(gb,0xc608,y>>8);
-      GB_write_memory(gb,0xc66d,5); for(int k=0;k<8;k++){ unsigned ad=0xc0b0+k*256; uint8_t t=GB_safe_read_memory(gb,ad); if(t&&!(t>=0x2b&&t<=0x2c)) GB_write_memory(gb,ad,0);} frames(1); }
+      GB_write_memory(gb,0xc66d,5); { uint8_t st=GB_safe_read_memory(gb,0xc600); if(st!=0x1e&&st!=0x28) GB_write_memory(gb,0xc600,0x28);} for(int k=0;k<8;k++){ unsigned ad=0xc0b0+k*256; uint8_t t=GB_safe_read_memory(gb,ad); if(t&&t!=0x2b) GB_write_memory(gb,ad,0);} frames(1); }
     else if(!strcmp(cmd,"vpeek")){ /* vpeek bank_addr(hex, bank*0x10000+addr) n */
       unsigned v=strtoul(a,0,16); size_t sz; uint16_t bk;
       uint8_t*vr=GB_get_direct_access(gb,GB_DIRECT_ACCESS_VRAM,&sz,&bk);
