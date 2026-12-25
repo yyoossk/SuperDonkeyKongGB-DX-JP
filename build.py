@@ -61,7 +61,7 @@ for a,z in C29: code(0x29,a,z,a)
 assert rom[0x85227:0x85229]==b'\x49\x60'; rom[0x85227:0x85229]=b'\x44\x60'   # つづきからの画面の配置データ
 # --- 3. ヘッダー（題名は日本版のまま）
 rom[0x143]=dx[0x143]; rom[0x146:0x14a]=dx[0x146:0x14a]
-GBPAL=int(__import__('os').environ.get('GBPAL','1')); exec(open('jpfix.py').read()); exec(open('speed.py').read())
+GBPAL=int(__import__('os').environ.get('GBPAL','1')); exec(open('jpfix.py').read()); exec(open('speed.py').read()); exec(open('bugfix.py').read())
 rom[0x14d]=(-sum(rom[0x134:0x14d])-25)&255
 rom[0x14e]=rom[0x14f]=0; s=sum(rom)&0xffff; rom[0x14e]=s>>8;rom[0x14f]=s&255
 open('jpdx.gbc','wb').write(rom)

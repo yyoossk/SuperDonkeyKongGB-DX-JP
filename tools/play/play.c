@@ -44,8 +44,8 @@ int main(int c,char**v){ // play rom boot state goalx goaly out seed maxsec wy
   core(v[1]);enter(atoi(v[3]));gx=atoi(v[4]);gy=atoi(v[5]);rs=atoi(v[7])*7919+1;int maxs=atoi(v[8]);int wait=getenv("WAIT")?atoi(getenv("WAIT")):0;if(getenv("MINX"))minx=atoi(getenv("MINX"));int nov=getenv("NOV")?atoi(getenv("NOV")):0;if(c>9)wy=atof(v[9]);
   if(getenv("SHOT"))ppm(getenv("SHOT"));hash=malloc(sizeof(int)*HS);memset(hash,255,sizeof(int)*HS);ss=p_ss();
   id0=M(0xc29a);if(getenv("WP")){FILE*f=fopen(getenv("WP"),"r");while(fscanf(f,"%d %d",&WX[wn],&WY[wn])==2)wn++;fclose(f);WR[wn-1]=0;for(int i=wn-2;i>=0;i--)WR[i]=WR[i+1]+hypotf(WX[i]-WX[i+1],WY[i]-WY[i+1]);}int dim=M2(0xc1a2);keys(0);fr(2);lives0=M(0xc66d);
-  static uint8_t pre[400000];int npre=0;if(getenv("PRE")){FILE*f=fopen(getenv("PRE"),"rb");npre=fread(pre,1,400000,f);fclose(f);if(getenv("CUT"))npre-=atoi(getenv("CUT"));for(int i=0;i<npre;i++){keys(pre[i]);fr(4);}lives0=M(0xc66d);}
-  N[0].st=malloc(ss);p_ser(N[0].st,ss);N[0].par=-1;N[0].d=dist();N[0].x=kx();N[0].y=ky();{uint32_t k=key();int s;look(k,&s);*(uint32_t*)&N[0].q[20]=k;hash[s]=0;}nn=1;
+  static uint8_t pre[400000];int npre=0;if(getenv("PRE")){FILE*f=fopen(getenv("PRE"),"rb");npre=fread(pre,1,400000,f);fclose(f);if(getenv("CUT"))npre-=atoi(getenv("CUT"));for(int i=0;i<npre;i++){keys(pre[i]);fr(4);dist();}lives0=M(0xc66d);}
+  N[0].st=malloc(ss);p_ser(N[0].st,ss);N[0].par=-1;N[0].d=dist();N[0].w=cw;N[0].x=kx();N[0].y=ky();{uint32_t k=key();int s;look(k,&s);*(uint32_t*)&N[0].q[20]=k;hash[s]=0;}nn=1;
   time_t t0=time(0);long tf=0,it=0;int best=0,goal=-1;uint8_t gq[24];int gn=0,gp=0;int lastp=0;
   while(goal<0&&time(0)-t0<maxs){ it++;
     int p=-1;float bs=1e18;int T=(rnd()%4==0)?3:(rnd()%3==0?200:24); // 近い所・あまり試していない所を選ぶ

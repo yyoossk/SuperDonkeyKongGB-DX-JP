@@ -36,7 +36,8 @@ int main(int c,char**v){core(v[1]);int l=atoi(v[2]);int color=atoi(v[4]);enter(l
  if(vo<0||ho<0){printf("vo hram %d\n",VR,ho);return 1;}
  // hram の中の位置は、カメラの値で合わせる
  int id=M(0xc29a),lives=M(0xc66d);long bad=0,chk=0,sc=0;int lost=0,tot=0,maxl=0,goal=0,died=0;int c0=M2(0xc376);char fn[99];int psx=0,psy=0;int fb=0;
- for(int i=0;i<n;i++){keys(K[i]);int a=M2(0xc376);fr(4);int d=(M2(0xc376)-a)&0xffff;if(d<=8&&M(0xc29a)==id){tot+=4;int q=d<4?4-d:0;lost+=q;if(q>maxl)maxl=q;}
+ static int sgs[30000];int ns=0,cs=0;{char b[199];sprintf(b,"%s.seg",v[3]);FILE*G=fopen(b,"r");if(G){while(fscanf(G,"%d",&sgs[ns])==1)ns++;fclose(G);}}uint8_t*s9=malloc(ss);
+ for(int i=0;i<n;i++){while(cs<ns&&sgs[cs]==i){p_ser(s9,ss);p_un(s9,ss);cs++;}keys(K[i]);int a=M2(0xc376);fr(4);int d=(M2(0xc376)-a)&0xffff;if(d<=8&&M(0xc29a)==id){tot+=4;int q=d<4?4-d:0;lost+=q;if(q>maxl)maxl=q;}
   if(M(0xc600)==0x1e)goal=1;if(M(0xc66d)<lives&&!died){died=1;fprintf(stderr,"DIE %d\n",i);}
   if(color&&M(0xc29a)==id&&i%2==0){p_ser(st,ss);VR=st+vo;uint8_t*hr=st+ho+0x1a8; /* FF00-から */
    int sx=0,sy=0;sx=hr[0]; sy=hr[3];uint8_t*tb=W+0x3600;int b=0;
